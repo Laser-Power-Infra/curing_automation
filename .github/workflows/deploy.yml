@@ -99,8 +99,8 @@ jobs:
           # .env is mounted as a file; if it is missing Docker would create a folder in its place
           if (-not (Test-Path ".env" -PathType Leaf)) { throw "D:/curing_automation/.env is missing" }
 
-          docker compose pull auto-ocr voice-notifier
-          docker compose up -d --no-deps auto-ocr voice-notifier
+          docker compose pull auto-ocr
+          docker compose up -d --no-deps auto-ocr
 
           $repo = "ghcr.io/laser-power-infra/curing_automation"
           $allImages = docker images --filter "reference=$repo" --format "{{.ID}}" | Select-Object -Unique

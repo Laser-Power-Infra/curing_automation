@@ -8,9 +8,7 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "aio-pika>=10.1.0",
     "anthropic>=2.11.0",
-    "edge-tts>=7.0.0",
     "fastapi>=0.165.0",
     "google-auth>=2.63.1",
     "gspread>=6.2.1",

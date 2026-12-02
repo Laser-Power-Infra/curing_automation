@@ -18,18 +18,3 @@ services:
       driver: json-file
       options: {max-size: "10m", max-file: "5"}
     restart: unless-stopped
-
-  # Same image, own container: reads the RabbitMQ "notifications" queue (RABBITMQ_URL in .env) and
-  # sends each text as a WhatsApp voice note (src/auto_ocr/voice.py). Runs and restarts on its own.
-  voice-notifier:
-    image: ghcr.io/laser-power-infra/curing_automation:${APP_VERSION:-latest}
-    container_name: voice-notifier
-    command: ["python", "-m", "auto_ocr.voice"]
-    environment:
-      EVOLUTION_URL: ${EVOLUTION_URL:-http://192.168.1.190:6026}
-    volumes:
-      - ./.env:/app/.env:ro
-    logging:
-      driver: json-file
-      options: {max-size: "10m", max-file: "5"}
-    restart: unless-stopped
