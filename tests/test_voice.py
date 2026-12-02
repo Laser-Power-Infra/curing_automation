@@ -13,6 +13,7 @@ NOTE = {"id": "3f1c9a52-8d1e-4b7a-9c3e-2a6f0b1d4e77", "version": 1, "notificatio
 class Message:
     def __init__(self, body: dict):
         self.body = json.dumps(body).encode()
+        self.headers = {}
         self.result = None
 
     async def ack(self):
@@ -40,6 +41,7 @@ def sent(monkeypatch):
 
     async def send(http, to, mp3):
         calls.append((to, mp3))
+        return "WA-ID"
 
     monkeypatch.setattr(voice, "speak", speak)
     monkeypatch.setattr(voice, "send", send)
@@ -47,10 +49,12 @@ def sent(monkeypatch):
     return calls
 
 
-def test_good_message_is_spoken_sent_and_acked(sent):
+def test_good_message_is_spoken_sent_and_acked(sent, caplog):
     m = Message(NOTE)
-    asyncio.run(voice.handle(m, None))
+    with caplog.at_level("INFO", logger="voice"):
+        asyncio.run(voice.handle(m, None))
     assert m.result == "ack" and sent == [("919830600932", b"mp3:Boiler Temp Log mein nayi entry aayi hai.")]
+    assert "received 3f1c9a52" in caplog.text and "WhatsApp id WA-ID" in caplog.text
 
 
 def test_bad_message_is_dropped(sent):

@@ -78,3 +78,8 @@ N, <column> = <value>` (or `nothing to fill`). A `WARNING` is a value left alone
 filled with something else, sender not in Person Master). `FAILED to <step>` comes with the
 full error. `ignored: ... chat=other` lines are messages from other chats; they show the
 webhook is alive.
+
+Voice notes: `docker compose logs -f voice-notifier`. Each message gives `received <id> for <number> (try N): '<text>'`
+→ `voice ready <id>: N KB` → `sent <id> to <number>, WhatsApp id ...`. A `dropped:` line shows the bad message
+and why. A `failed` line shows the full error, and the message is retried (try 2, 3 … up to 20).
+Nothing for a sent message usually means another program on the queue took it.
