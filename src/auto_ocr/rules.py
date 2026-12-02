@@ -93,6 +93,13 @@ SPREADSHEET_ID = "1GgRE8r_r75vQt4ZZlFMlPCDkkVf1DJZrlfosT0Mc_bI"
 #     it was sent goes into the latest row with that drum number and an empty Curing End (also a
 #     row of an earlier day).
 #   - The IN sign photo fills Chamber / Tank and Curing Start of that row if they are empty.
+# Dates and times read from a page are checked against when the photo was sent:
+#   - the page date must be the send day or up to PAGE_DATE_DAYS before it (10-Jan on a photo
+#     sent 30-Nov is misread): both dates are left blank, the rest of the row is filled;
+#   - Curing Start can't be after the send time (+ START_SLACK_MINUTES) or more than
+#     PAGE_DATE_DAYS before it (6:00 am on a photo sent at 1:12 am is misread): left blank.
+PAGE_DATE_DAYS = 3
+START_SLACK_MINUTES = 10
 SIGN_MATCH_DAYS = 7  # a sign photo only matches a lot that went in within this many days
 PERSON_SHEET = "Person Master"  # column A name, column C WhatsApp number (10 digits)
 
@@ -168,7 +175,8 @@ curing_log:
 - hours: the planned curing hours.
 - off: date and time under "Off" (written "O/F").
 - drums: one entry per drum, with every length in metres written for it
-  ("Drum 914-L 2020 mtr + 507 mtr" is drum_no "914-L" with lengths [2020, 507]).
+  ("Drum 914-L 2020 mtr + 507 mtr" is drum_no "914-L" with lengths [2020, 507]). A drum's lengths
+  may be on several lines, one under the other (e.g. "Top" / "Bottom"): include every line.
 
 boiler_temp:
 - temp_1, temp_2, temp_3: the red reading next to the label 1, 2 and 3. Match by label, not by

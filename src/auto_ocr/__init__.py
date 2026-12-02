@@ -13,7 +13,7 @@ def read_photo(image: Path, taken_at: datetime | None = None) -> dict:
     taken_at = taken_at or rows.photo_time(image.name)
     out = {"file": image.name, "kind": x.kind, "sheet": rules.SHEET_FOR_KIND.get(x.kind)}
     if x.kind == "curing_log":
-        out["rows"] = rows.curing_rows(x)
+        out["rows"] = rows.curing_rows(x, taken_at)
     elif x.kind in ("boiler_temp", "tank_sign"):
         if not taken_at:
             out["error"] = "photo time unknown: not in the file name, pass --time"
