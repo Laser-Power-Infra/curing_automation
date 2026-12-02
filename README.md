@@ -26,6 +26,13 @@ equipment ID (row 2) and fills that day's row (rules.py section 8). Photos in `U
 Every 2 hours (12 am, 2 am … India time) the receiver posts "Kindly send the pending photos if any"
 in the curing group (rules.py section 9; plain text, no AI).
 
+**Voice notes** (`src/auto_ocr/voice.py`, its own container `voice-notifier`): reads the RabbitMQ
+queue `notifications` (`RABBITMQ_URL`) and sends each WhatsApp message's text to `recipient.to` as a
+voice note, always in the voice `hi-IN-SwaraNeural`. Message format (same as notification-service):
+`{"id": "<uuid4>", "version": 1, "notification_platform": "whatsapp", "recipient": {"to": "919830600932"}, "text": "..."}`.
+
+    uv run python -m auto_ocr.voice
+
     uv run python -m uvicorn auto_ocr.webhook:app --host 0.0.0.0 --port 6027
     uv run python -m auto_ocr.webhook --register    # once, or after WEBHOOK_URL changes
     uv run python -m auto_ocr.webhook --catch-up 2026-11-23 [--dry-run] [--group curing|hours]   # photos missed while it was off
@@ -33,7 +40,7 @@ in the curing group (rules.py section 9; plain text, no AI).
 
 Settings in `.env`: `EVOLUTION_URL`, `EVOLUTION_API_KEY`, `EVOLUTION_INSTANCE`,
 `WHATSAPP_GROUP_ID`, `HOURS_GROUP_ID`, `UIC_GROUP_ID`, `WEBHOOK_SECRET`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `WEBHOOK_URL` (the address Evolution uses to reach
-this receiver).
+this receiver), `RABBITMQ_URL` (voice notes).
 
 If Application Control blocks `uv run` ("blocked this file"), run with the base Python:
 
