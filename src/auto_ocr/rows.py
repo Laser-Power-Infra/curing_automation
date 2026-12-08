@@ -53,21 +53,21 @@ def _temp(x, n: int) -> str:
 
 
 def curing_rows(x, taken_at: datetime | None = None) -> list[dict]:
-    """taken_at: when the photo was sent; dates/times that can't be true for it are left blank."""
-    page_date = x.page_date and datetime.strptime(x.page_date, "%Y-%m-%d")
-    earliest = taken_at and taken_at - timedelta(days=rules.PAGE_DATE_DAYS)
-    if taken_at and page_date and not earliest.date() <= page_date.date() <= taken_at.date():
-        x.uncertain.append(f"page date {_stamp(page_date)[0]} is not within {rules.PAGE_DATE_DAYS} days before "
-                           f"the photo ({_stamp(taken_at)[0]}); dates left blank")
-        page_date = None
-    start = _at(x.in_time, page_date)
-    if taken_at and start and not earliest <= start <= taken_at + timedelta(minutes=rules.START_SLACK_MINUTES):
-        x.uncertain.append(f"Curing Start {' '.join(_stamp(start))} can't be right for a photo sent "
-                           f"{' '.join(_stamp(taken_at))}; left blank")
-        start = None
+    """taken_at: when the photo was sent. Its day is both dates and Curing Start is that day at the
+    In time (rules.py section 5); the page date is used only when taken_at is unknown."""
+    if taken_at:
+        day = taken_at.replace(hour=0, minute=0, second=0, microsecond=0)
+        start = _at(x.in_time and x.in_time[-5:], day)  # only the clock: "2026-12-02 06:00" -> "06:00"
+        if start and start > taken_at + timedelta(minutes=rules.START_SLACK_MINUTES):
+            x.uncertain.append(f"Curing Start {' '.join(_stamp(start))} can't be right for a photo sent "
+                               f"{' '.join(_stamp(taken_at))}; left blank")
+            start = None
+    else:
+        day = x.page_date and datetime.strptime(x.page_date, "%Y-%m-%d")
+        start = _at(x.in_time, day)
     values = {
         "Lot No": x.lot_no or "",
-        "Core Production Date": _stamp(page_date)[0],
+        "Core Production Date": _stamp(day)[0],
         "Product": _dropdown(x, "Product", x.product),
         "Chamber / Tank": _tank(x),
         "Curing Start Date": _stamp(start)[0],

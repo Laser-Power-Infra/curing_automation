@@ -84,20 +84,23 @@ def test_values_outside_the_dropdowns_are_left_blank_and_reported():
     assert len(panel.uncertain) == 1
 
 
-def test_page_date_far_from_send_time_is_left_blank():
+def test_dates_are_the_send_day_not_the_page_date():
     # lot 496: the date was cut off and read as 10-Jan; the photo was sent 30-Nov
     x = photo(**{**PAGE, "page_date": "2026-01-10", "in_time": "15:00"})
     row = rows.curing_rows(x, datetime(2026, 11, 30, 16, 30))[0]
-    assert (row["Core Production Date"], row["Curing Start Date"], row["Curing Start Time"]) == ("", "", "")
+    assert (row["Core Production Date"], row["Curing Start Date"], row["Curing Start Time"]) == ("30-Nov-26", "30-Nov-26", "3:00 pm")
     assert (row["Lot No"], row["Length (m)"]) == ("477", "2527")
-    assert "page date 10-Jan-26" in x.uncertain[0]
+    # a readable but older page date, and a date written with the In time, are not used either
+    x = photo(**{**PAGE, "page_date": "2026-12-05", "in_time": "2026-12-05 15:00"})
+    row = rows.curing_rows(x, datetime(2026, 12, 7, 16, 30))[0]
+    assert (row["Core Production Date"], row["Curing Start Date"], row["Curing Start Time"]) == ("07-Dec-26", "07-Dec-26", "3:00 pm")
 
 
 def test_start_after_send_time_is_left_blank():
     # lot 499: In time read as 6:00 am, the photo was sent at 1:12 am the same day
     x = photo(**{**PAGE, "page_date": "2026-12-01", "in_time": "2026-12-02 06:00"})
     row = rows.curing_rows(x, datetime(2026, 12, 2, 1, 12))[0]
-    assert (row["Core Production Date"], row["Curing Start Date"], row["Curing Start Time"]) == ("01-Dec-26", "", "")
+    assert (row["Core Production Date"], row["Curing Start Date"], row["Curing Start Time"]) == ("02-Dec-26", "", "")
     assert "6:00 am" in x.uncertain[0]
     ok = photo(**{**PAGE, "page_date": "2026-12-01", "in_time": "2026-12-02 01:00"})
     assert rows.curing_rows(ok, datetime(2026, 12, 2, 1, 12))[0]["Curing Start Time"] == "1:00 am"

@@ -32,12 +32,12 @@ SHEET_FOR_KIND = {
 #   - Boiler Temp Log: Operator, Remarks
 CURING_COLUMNS = [
     "Lot No",
-    "Core Production Date",  # = the date written on the page
+    "Core Production Date",  # = the day the photo was sent
     "Product",
     "Core Drum No",
     "Length (m)",
     "Chamber / Tank",
-    "Curing Start Date",  # = In time on the page
+    "Curing Start Date",  # = the send day, at the In time on the page
     "Curing Start Time",
 ]
 # Curing End Date / Time are not read from the page (its Off is only the plan): see section 5.
@@ -93,12 +93,10 @@ SPREADSHEET_ID = "1GgRE8r_r75vQt4ZZlFMlPCDkkVf1DJZrlfosT0Mc_bI"
 #     it was sent goes into the latest row with that drum number and an empty Curing End (also a
 #     row of an earlier day).
 #   - The IN sign photo fills Chamber / Tank and Curing Start of that row if they are empty.
-# Dates and times read from a page are checked against when the photo was sent:
-#   - the page date must be the send day or up to PAGE_DATE_DAYS before it (10-Jan on a photo
-#     sent 30-Nov is misread): both dates are left blank, the rest of the row is filled;
-#   - Curing Start can't be after the send time (+ START_SLACK_MINUTES) or more than
-#     PAGE_DATE_DAYS before it (6:00 am on a photo sent at 1:12 am is misread): left blank.
-PAGE_DATE_DAYS = 3
+#   - Dates come from when the photo was sent, not from the page (its date is often cut off or
+#     misread): Core Production Date = the send day, Curing Start = the send day at the page's In time.
+#   - Curing Start can't be after the send time (+ START_SLACK_MINUTES): an In time of 6:00 am on a
+#     photo sent at 1:12 am is misread and left blank.
 START_SLACK_MINUTES = 10
 SIGN_MATCH_DAYS = 7  # a sign photo only matches a lot that went in within this many days
 PERSON_SHEET = "Person Master"  # column A name, column C WhatsApp number (10 digits)
