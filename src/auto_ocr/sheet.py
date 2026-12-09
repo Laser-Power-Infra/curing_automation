@@ -121,7 +121,8 @@ def open_book(key: str) -> gspread.Spreadsheet:
         },
         scopes=["https://www.googleapis.com/auth/spreadsheets"],
     )
-    return gspread.authorize(credentials).open_by_key(key)
+    # BackOff: on "429 quota exceeded" (60 reads/min) wait and retry instead of losing the photo.
+    return gspread.authorize(credentials, http_client=gspread.BackOffHTTPClient).open_by_key(key)
 
 
 def write(result: dict, sender: str | None = None, dry_run: bool = False) -> dict:
