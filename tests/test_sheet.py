@@ -11,7 +11,7 @@ def tables(curing=(), boiler=()):
     return {
         "Curing Log": [CURING_HEAD, *curing],
         "Boiler Temp Log": [BOILER_HEAD, *boiler],
-        rules.PERSON_SHEET: [["Name", "Role", "WhatsApp No."], ["Pravas", "Operator", "9933773265"]],
+        rules.PERSON_SHEET: [["Name", "Role", "WhatsApp No."], ["Pravas ", "Operator", "9933773265"]],  # trailing space, as in the real sheet
     }
 
 
@@ -37,7 +37,7 @@ def test_panel_photo_adds_a_row_once_with_the_sender_as_operator():
     earlier = ["23-Nov-26", "6:00 am", "Morning", "90", "90", "90", "Wood", "Pravas"]
     new = cells(sheet.changes(PANEL, tables(boiler=[earlier]), "919933773265@s.whatsapp.net"))
     assert new[("Boiler Temp Log", 3, "Water Tank 1 Temp °C")] == "95"
-    assert new[("Boiler Temp Log", 3, "Operator")] == "Pravas"
+    assert new[("Boiler Temp Log", 3, "Operator")] == "Pravas "  # exactly the dropdown text
     assert new[("Boiler Temp Log", 3, FUEL)] == "Wood"  # copied from the same day's earlier row
 
     already = ["23-Nov-26", "8:29 am", "Morning", "95", "95", "95", "", "Pravas"]

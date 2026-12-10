@@ -36,7 +36,7 @@ def _operator(sender: str | None, people: list[list[str]], notes: list[str]) -> 
         return ""
     for person in people[1:]:
         if len(person) > 2 and re.sub(r"\D", "", person[2])[-10:] == digits:
-            return person[0].strip()
+            return person[0]  # exact text, spaces and all: the Operator dropdown accepts only Person Master names as typed
     notes.append(f"Operator: sender {digits} is not in {rules.PERSON_SHEET}, left blank")
     return ""
 
@@ -51,7 +51,7 @@ def changes(result: dict, tables: dict[str, list[list[str]]], sender: str | None
             old = existing.get(column, "")
             if value and not old:
                 out.append({"sheet": sheet, "row": row, "column": column, "value": value})
-            elif value and old != value:
+            elif value and old != value.strip():  # old is stripped by _rows
                 notes.append(f"{sheet} row {row}: {column} is {old!r}, photo says {value!r}; left as it is")
 
     def recent(row: dict, taken: str) -> bool:
