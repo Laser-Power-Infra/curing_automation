@@ -72,6 +72,32 @@ def group_photo(event: object) -> dict | None:
     return data if key.get("id") and str(data.get("messageTimestamp", "")).isdigit() else None
 
 
+def direct_text(event: object) -> bool:
+    """A text someone sent to this WhatsApp one-to-one (not a group, not our own): may be an enquiry follow-up reply."""
+    data = event.get("data") if isinstance(event, dict) else None
+    key = data.get("key") if isinstance(data, dict) else None
+    if not isinstance(key, dict) or event.get("event") != "messages.upsert" or key.get("fromMe"):
+        return False
+    message = data.get("message") or {}
+    text = message.get("conversation") or (message.get("extendedTextMessage") or {}).get("text")
+    return not str(key.get("remoteJid", "")).endswith("@g.us") and bool(str(text or "").strip())
+
+
+def forward_reply(event: dict) -> None:
+    """Send the message on to the armouring dashboard, which matches it to the enquiry it asked that phone about (user, 15-Dec-26)."""
+    url, secret = setting("DASHBOARD_INBOUND_URL"), setting("DASHBOARD_JOB_SECRET")
+    if not url or not secret:
+        log.warning("[REPLY] not sent to the dashboard: DASHBOARD_INBOUND_URL / DASHBOARD_JOB_SECRET missing in .env")
+        return
+    try:
+        reply = httpx.post(url, json=event, headers={"Authorization": f"Bearer {secret}"}, timeout=60)
+        out = reply.json() if reply.headers.get("content-type", "").startswith("application/json") else {}
+        log.info("[REPLY] sent to the dashboard: %s matched=%s docket=%s verdict=%s",
+                 reply.status_code, out.get("matched"), out.get("docket"), out.get("verdict"))
+    except Exception:  # a failed forward must leave a trace; the photo flow is not touched
+        log.exception("[REPLY] FAILED to send to the dashboard")
+
+
 def _messages(group: str, start: datetime, end: datetime) -> list[dict]:
     """Every message Evolution has stored for `group` between start and end (aware datetimes)."""
     where = {"key": {"remoteJid": group}, "messageTimestamp": {"gte": start.isoformat(), "lte": end.isoformat()}}
@@ -198,6 +224,9 @@ async def whatsapp(request: Request, tasks: BackgroundTasks, x_webhook_secret: s
         raise HTTPException(401, "bad webhook secret")
     event = await request.json()
     data = group_photo(event)
+    if data is None and direct_text(event):
+        tasks.add_task(forward_reply, event)
+        return {"status": "forwarded"}
     if data is None:
         # Other chats are private: log only that something came, never who or what.
         inner = event.get("data") if isinstance(event, dict) and isinstance(event.get("data"), dict) else {}
