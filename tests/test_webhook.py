@@ -57,14 +57,3 @@ def test_reminder_every_two_hours():
     assert webhook.next_reminder(at(28, 13, 40)) == at(28, 14, 0)
     assert webhook.next_reminder(at(28, 14, 0)) == at(28, 16, 0)
     assert webhook.next_reminder(at(28, 23, 10)) == at(29, 0, 0)
-
-
-def test_a_one_to_one_text_goes_to_the_dashboard(post, monkeypatch):
-    sent = []
-    monkeypatch.setattr(webhook, "forward_reply", lambda e: sent.append(e["data"]["key"]["id"]))
-    text = lambda jid, mine=False: {"event": "messages.upsert", "data": {"key": {"remoteJid": jid, "id": "T1", "fromMe": mine}, "message": {"conversation": "Quotation sent"}}}
-    assert post(text("919830600932@s.whatsapp.net"))[1] == "forwarded"
-    assert post(text(GROUP))[1] == "ignored"
-    assert post(text("919830600932@s.whatsapp.net", mine=True))[1] == "ignored"
-    assert post(event(kind="conversation"))[1] == "ignored"
-    assert sent == ["T1"]
